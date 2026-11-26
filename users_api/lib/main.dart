@@ -1,17 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api/api_client.dart';
+import 'core/storage/secure_store.dart';
+import 'features/auth/auth_model.dart';
+import 'features/auth/login_screen.dart';
+import 'features/settings/settings_model.dart';
 import 'features/users/user_repository.dart';
+import 'features/users/users_cache.dart';
 import 'features/users/users_model.dart';
 import 'features/users/users_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final prefs = SharedPreferencesAsync();
+  final dark = await prefs.getBool('darkMode') ?? false;
+  final city = await prefs.getString('cityFilter');
+  final avatar = await prefs.getString('avatarPath');
+
+  final store = SecureStore();
+  final token = await store.readToken();
+
+  final api = ApiClient(http.Client(), store);
+
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => UsersModel(UserRepository(ApiClient(http.Client())))
-        ..load(),
+    MultiProvider(
+      providers: [
+        Provider<SecureStore>.value(value: store),
+        ChangeNotifierProvider(
+          create: (_) =>
+              SettingsModel(prefs, dark: dark, city: city, avatarPath: avatar),
+        ),
+        ChangeNotifierProvider(create: (_) => AuthModel(store, token: token)),
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) => UsersModel(UserRepository(api, UsersCache()))..load(),
+        ),
+      ],
       child: const App(),
     ),
   );
@@ -22,10 +50,18 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = context.watch<SettingsModel>().dark;
+    final signedIn = context.watch<AuthModel>().signedIn;
     return MaterialApp(
       title: 'Users',
       theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-      home: const UsersScreen(),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.indigo,
+        brightness: Brightness.dark,
+        useMaterial3: true,
+      ),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      home: signedIn ? const UsersScreen() : const LoginScreen(),
     );
   }
 }

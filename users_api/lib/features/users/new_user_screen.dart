@@ -113,10 +113,10 @@ class _NewUserScreenState extends State<NewUserScreen> {
                   onPressed: saving ? null : _save,
                   child: saving
                       ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Text('Save'),
                 ),
               ),

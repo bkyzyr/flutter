@@ -70,8 +70,8 @@ class User {
       website: json['website'] as String?,
       address: Address.fromJson(json['address'] as Map<String, dynamic>),
       company: (
-      name: company['name'] as String,
-      catchPhrase: company['catchPhrase'] as String,
+        name: company['name'] as String,
+        catchPhrase: company['catchPhrase'] as String,
       ),
     );
   }
@@ -95,10 +95,7 @@ class User {
     'address': address.toJson(),
     'phone': phone,
     'website': website,
-    'company': {
-      'name': company.name,
-      'catchPhrase': company.catchPhrase,
-    },
+    'company': {'name': company.name, 'catchPhrase': company.catchPhrase},
   };
 
   @override

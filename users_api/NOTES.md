@@ -65,3 +65,32 @@ Status 200, the body is a list with one user, not an object.
 | --- | --- |
 | Airplane mode | Offline view in ___ s |
 | Wi-Fi without internet | Offline view in ___ s |
+
+# Practice 12: Survive a Restart
+
+## Package verdicts
+
+- shared_preferences: publisher flutter.dev (verified), last release ___ (month, year), all six platforms, ___ pub points, ___ open issues and ___ recent commits, depends only on Flutter plugin packages, BSD-3.
+- flutter_secure_storage: publisher steenbakker.dev (verified), last release ___, all six platforms, ___ pub points, ___ open issues and ___ recent commits, depends on its platform interface packages, BSD-3.
+- path_provider: publisher flutter.dev (verified), last release ___, all six platforms, ___ pub points, ___ open issues and ___ recent commits, depends only on Flutter plugin packages, BSD-3.
+- image_picker: publisher flutter.dev (verified), last release ___, Android, iOS, web, desktop, ___ pub points, ___ open issues and ___ recent commits, depends only on Flutter plugin packages, BSD-3.
+- permission_handler: publisher baseflow.com (verified), last release ___, Android, iOS, web, Windows, ___ pub points, ___ open issues and ___ recent commits, depends on its platform packages, MIT.
+- url_launcher: publisher flutter.dev (verified), last release ___, all six platforms, ___ pub points, ___ open issues and ___ recent commits, depends only on Flutter plugin packages, BSD-3.
+
+## The caret
+
+http: ^1.2.0 accepts every version from 1.2.0 up to, but not including, 2.0.0. It refuses 1.1.x and older, and it refuses 2.0.0 and newer, because a new major version may break the API.
+Resolved in pubspec.lock: http ___.
+pubspec.lock is committed for an app so every machine and every build uses the same exact versions.
+
+pub outdated: ___ could be newer, not upgraded because ___.
+
+## Where a token must not go
+
+prefs.setString('token', ...) writes the token to a plain file in the app folder (an XML file or a DataStore file on Android, a plist on iOS). It can be read from a backup, with root access, or over a cable with a debug build.
+Platform surprises: on iOS the Keychain item can survive an uninstall and reappear after a reinstall; on Android the Keystore key can be lost when the lock screen is removed or changed, and the saved token becomes unreadable.
+
+## Camera permission
+
+Android: Don't allow twice, the third tap shows no system dialog and the status is permanentlyDenied, so my own dialog opens and openAppSettings() lands on the app's permission page.
+iOS: one Don't Allow is already permanentlyDenied, the system dialog is never shown again. The fourth Photos state is called limited.

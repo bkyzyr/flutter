@@ -9,11 +9,7 @@ class LoadingView extends StatelessWidget {
 }
 
 class _Message extends StatelessWidget {
-  const _Message({
-    required this.icon,
-    required this.text,
-    this.onRetry,
-  });
+  const _Message({required this.icon, required this.text, this.onRetry});
 
   final IconData icon;
   final String text;

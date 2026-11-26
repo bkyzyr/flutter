@@ -1,32 +1,43 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../storage/secure_store.dart';
 import 'api_exception.dart';
 
 class ApiClient {
-  ApiClient(this._client, {this.host = 'jsonplaceholder.typicode.com'});
+  ApiClient(
+    this._client,
+    this._store, {
+    this.host = 'jsonplaceholder.typicode.com',
+  });
 
   final http.Client _client;
+  final SecureStore _store;
   final String host;
 
-  Map<String, String> get headers => const {'Accept': 'application/json'};
+  Future<Map<String, String>> headers() async => {
+    'Accept': 'application/json',
+    if (await _store.readToken() case final t?) 'Authorization': 'Bearer $t',
+  };
 
   Future<dynamic> get(Uri uri) async {
-    final response = await _send(() => _client.get(uri, headers: headers));
+    final h = await headers();
+    final response = await _send(() => _client.get(uri, headers: h));
     _check(response);
     return _decode(response);
   }
 
   Future<dynamic> post(Uri uri, String body, {int expect = 201}) async {
+    final h = await headers();
     final response = await _send(
-          () => _client.post(
+      () => _client.post(
         uri,
-        headers: {...headers, 'Content-Type': 'application/json'},
+        headers: {...h, 'Content-Type': 'application/json'},
         body: body,
       ),
     );
@@ -45,11 +56,13 @@ class ApiClient {
       if (kDebugMode) {
         log(
           '${response.request?.method} ${response.request?.url} '
-              '-> ${response.statusCode}',
+          '-> ${response.statusCode}',
           name: 'api',
         );
       }
       return response;
+    } on http.ClientException {
+      throw const NoConnectionException();
     } on SocketException {
       throw const NoConnectionException();
     } on TimeoutException {
