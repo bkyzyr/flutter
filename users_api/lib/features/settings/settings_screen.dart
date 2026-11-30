@@ -18,10 +18,10 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsModel>();
-    final users = context.watch<UsersModel>().items;
+    final users = context.watch<UsersModel>();
     final saved = settings.city;
     final cities = <String>{
-      for (final u in users) u.address.city,
+      for (final u in users.items) u.address.city,
       ?saved,
     }.toList()..sort();
 
@@ -47,7 +47,10 @@ class SettingsScreen extends StatelessWidget {
                 for (final c in cities)
                   DropdownMenuItem<String?>(value: c, child: Text(c)),
               ],
-              onChanged: settings.setCity,
+              onChanged: (c) {
+                settings.setCity(c);
+                users.setCity(c);
+              },
             ),
           ),
           ListTile(

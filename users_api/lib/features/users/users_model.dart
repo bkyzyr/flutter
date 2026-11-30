@@ -5,15 +5,29 @@ import 'user.dart';
 import 'user_repository.dart';
 
 class UsersModel extends ChangeNotifier {
-  UsersModel(this._repo);
-
+  UsersModel(this._repo, {this._city});
   final UserRepository _repo;
+  String? _city;
 
   List<User> items = const [];
   ApiException? error;
   bool loading = false;
   bool saving = false;
   bool fromCache = false;
+
+  String? get city => _city;
+
+  List<User> get visible {
+    final c = _city;
+    if (c == null) return items;
+    return items.where((u) => u.address.city == c).toList();
+  }
+
+  void setCity(String? c) {
+    if (c == _city) return;
+    _city = c;
+    notifyListeners();
+  }
 
   Future<void> load() async {
     loading = true;

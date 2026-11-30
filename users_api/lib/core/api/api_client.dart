@@ -1,7 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -15,6 +15,8 @@ class ApiClient {
     this._store, {
     this.host = 'jsonplaceholder.typicode.com',
   });
+
+  factory ApiClient.real(SecureStore store) => ApiClient(http.Client(), store);
 
   final http.Client _client;
   final SecureStore _store;

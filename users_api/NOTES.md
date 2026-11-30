@@ -94,3 +94,25 @@ Platform surprises: on iOS the Keychain item can survive an uninstall and reappe
 
 Android: Don't allow twice, the third tap shows no system dialog and the status is permanentlyDenied, so my own dialog opens and openAppSettings() lands on the app's permission page.
 iOS: one Don't Allow is already permanentlyDenied, the system dialog is never shown again. The fourth Photos state is called limited.
+# Practice 13: Where Things Go
+
+## Why the old model could not be tested
+
+In the old UsersModel the model built its own repository, so the first line of the test I could not write was the arrange step: there was no way to hand the model a repository that fails.
+
+## Widget or method
+
+A widget can be const, has its own rebuild scope, shows up by name in DevTools and can be tested alone.
+A _buildHeader() method can do none of that: it rebuilds with its parent and has no name of its own.
+
+## The planted bug
+
+Message: type 'double' is not a subtype of type 'String' in type cast
+
+First frame: #0 Geo.fromJson (package:users_api/features/users/user.dart:LL:CC)
+
+Path: #1 User.fromJson ... #N UsersModel.load <asynchronous suspension>
+
+Data that went in: user ___, field address.geo.lat, a number -37.3159 instead of the string "-37.3159".
+
+#0 was the right place to throw, because the cast is the claim about the contract, and the wrong place to fix, because the data came from the server and fromJson must not guess; the repository maps the TypeError to BadResponseException.

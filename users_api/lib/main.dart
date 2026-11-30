@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,7 +23,9 @@ Future<void> main() async {
   final store = SecureStore();
   final token = await store.readToken();
 
-  final api = ApiClient(http.Client(), store);
+  final api = ApiClient.real(store);
+  final UserRepository repo = HttpUserRepository(api, UsersCache());
+  // final UserRepository repo = FakeUserRepository();
 
   runApp(
     MultiProvider(
@@ -37,7 +38,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => AuthModel(store, token: token)),
         ChangeNotifierProvider(
           lazy: false,
-          create: (_) => UsersModel(UserRepository(api, UsersCache()))..load(),
+          create: (_) => UsersModel(repo, city: city)..load(),
         ),
       ],
       child: const App(),
