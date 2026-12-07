@@ -21,7 +21,8 @@ class SettingsScreen extends StatelessWidget {
     final users = context.watch<UsersModel>();
     final saved = settings.city;
     final cities = <String>{
-      for (final u in users.items) u.address.city,
+      for (final u in users.items)
+        if (u.address.city.isNotEmpty) u.address.city,
       ?saved,
     }.toList()..sort();
 

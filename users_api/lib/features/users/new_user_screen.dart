@@ -17,12 +17,14 @@ class _NewUserScreenState extends State<NewUserScreen> {
   final _name = TextEditingController();
   final _username = TextEditingController();
   final _email = TextEditingController();
+  final _city = TextEditingController();
 
   @override
   void dispose() {
     _name.dispose();
     _username.dispose();
     _email.dispose();
+    _city.dispose();
     super.dispose();
   }
 
@@ -37,8 +39,10 @@ class _NewUserScreenState extends State<NewUserScreen> {
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
       return 'Enter a valid email';
     }
+
     return null;
   }
+
 
   String _message(ApiException e) => switch (e) {
     NoConnectionException() => 'No connection. Try again.',
@@ -62,12 +66,12 @@ class _NewUserScreenState extends State<NewUserScreen> {
       email: _email.text.trim(),
       phone: '',
       website: null,
-      address: const Address(
+      address: Address(
         street: '',
         suite: '',
-        city: '',
+        city: _city.text.trim(),
         zipcode: '',
-        geo: Geo(lat: 0, lng: 0),
+        geo: const Geo(lat: 0, lng: 0),
       ),
       company: (name: '', catchPhrase: ''),
     );
@@ -105,6 +109,10 @@ class _NewUserScreenState extends State<NewUserScreen> {
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(labelText: 'Email'),
                 validator: _emailRule,
+              ),
+              TextFormField(
+                controller: _city,
+                decoration: const InputDecoration(labelText: 'City'),
               ),
               const SizedBox(height: 24),
               SizedBox(
