@@ -116,3 +116,40 @@ Path: #1 User.fromJson ... #N UsersModel.load <asynchronous suspension>
 Data that went in: user ___, field address.geo.lat, a number -37.3159 instead of the string "-37.3159".
 
 #0 was the right place to throw, because the cast is the claim about the contract, and the wrong place to fix, because the data came from the server and fromJson must not guess; the repository maps the TypeError to BadResponseException.
+
+# Practice 14: Ship It
+
+## 1.0.0+1
+
+1.0.0 is versionName: the number people see (major.minor.patch).
++1 is the build number (versionCode on Android): the number the store reads.
+The build number must go up on every upload. The store refuses an upload whose number is the same or lower; the third upload with +1 is rejected.
+
+## Key
+
+Backup of upload-keystore.jks: ___ (not this laptop). The password is not written here.
+
+keytool -printcert output:
+```
+___
+```
+
+If key.properties, the .jks and the applicationId had been committed: a classmate could sign an APK with my key and my applicationId, and Android would treat it as an update of my app on any phone that has it, or publish a look-alike under my name.
+Play App Signing changes this: Google keeps the real app signing key, mine is only an upload key, and a lost or leaked upload key can be reset through Google instead of killing the app.
+Two commands that scrub a file from the history (and then rotate the key anyway):
+git filter-repo --invert-paths --path android/key.properties --path upload-keystore.jks
+git push --force --all
+
+## Developer host switch
+
+fromEnvironment is read when the app is compiled, so the host is baked into the binary and cannot change at runtime; a tester who wants another host without a rebuild needs a value stored in shared_preferences.
+It must never be visible in a release build, because anyone could point the app at a server of their own and capture the token and the traffic. That is why the tile and the reading of the saved host sit behind kDebugMode.
+
+## Sizes
+
+app-arm64-v8a-release.apk: ___ MB. debug APK: ___ MB.
+
+## Crash log without symbols
+
+Without the symbols folder a release crash log has only addresses like `#0 abc+0x4f2a1`, no file names.
+flutter symbolize -i crash.txt -d releases/1.0.1+2/symbols/app.android-arm64.symbols

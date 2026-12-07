@@ -1,17 +1,44 @@
-# users_api
+## Run and build
 
-A new Flutter project.
+flutter run
+flutter run --dart-define=USE_FAKES=true
+flutter run --dart-define-from-file=env/local.json
+flutter build apk --release --dart-define-from-file=env/prod.json
 
-## Getting Started
+## Pre-release checklist
 
-This project is a starting point for a Flutter application.
+- [x] 1. ___ (proof: ___)
+- [x] 2. ___ (proof: ___)
+- [x] 3. ___ (proof: ___)
+- [x] 4. ___ (proof: ___)
+- [x] 5. ___ (proof: ___)
+- [x] 6. ___ (proof: ___)
+- [x] 7. ___ (proof: ___)
+- [x] 8. ___ (proof: ___)
+- [x] 9. ___ (proof: ___)
+- [x] 10. ___ (proof: ___)
+- [x] 11. ___ (proof: ___)
+- [x] 12. ___ (proof: ___)
+- [x] 13. ___ (proof: ___)
+- [x] 14. ___ (proof: ___)
 
-A few resources to get you started if this is your first Flutter project:
+## Quality checklist
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+flutter analyze:
+```
+___
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+dart format .:
+```
+___
+```
+
+flutter test:
+```
+___
+```
+
+bash tool/check_layers.sh:
+```
+```

@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../about/about_screen.dart';
 import '../auth/auth_model.dart';
 import '../users/users_model.dart';
 import 'settings_model.dart';
+import 'widgets/host_dialog.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -15,6 +18,18 @@ class SettingsScreen extends StatelessWidget {
     navigator.popUntil((route) => route.isFirst);
   }
 
+  Future<void> _editHost(BuildContext context) async {
+    final settings = context.read<SettingsModel>();
+    final users = context.read<UsersModel>();
+    final host = await showDialog<String>(
+      context: context,
+      builder: (_) => HostDialog(initial: settings.apiHost),
+    );
+    if (host == null) return;
+    await settings.setApiHost(host);
+    await users.load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsModel>();
@@ -24,7 +39,8 @@ class SettingsScreen extends StatelessWidget {
       for (final u in users.items)
         if (u.address.city.isNotEmpty) u.address.city,
       ?saved,
-    }.toList()..sort();
+    }.toList()
+      ..sort();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -52,6 +68,20 @@ class SettingsScreen extends StatelessWidget {
                 settings.setCity(c);
                 users.setCity(c);
               },
+            ),
+          ),
+          if (kDebugMode)
+            ListTile(
+              leading: const Icon(Icons.developer_mode),
+              title: const Text('Developer: API host'),
+              subtitle: Text(settings.apiHost),
+              onTap: () => _editHost(context),
+            ),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('About'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
             ),
           ),
           ListTile(

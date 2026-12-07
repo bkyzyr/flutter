@@ -11,16 +11,17 @@ import 'api_exception.dart';
 
 class ApiClient {
   ApiClient(
-    this._client,
-    this._store, {
-    this.host = 'jsonplaceholder.typicode.com',
-  });
+      this._client,
+      this._store, {
+        this.host = 'jsonplaceholder.typicode.com',
+      });
 
-  factory ApiClient.real(SecureStore store) => ApiClient(http.Client(), store);
+  factory ApiClient.real(SecureStore store, {required String host}) =>
+      ApiClient(http.Client(), store, host: host);
 
   final http.Client _client;
   final SecureStore _store;
-  final String host;
+  String host;
 
   Future<Map<String, String>> headers() async => {
     'Accept': 'application/json',
@@ -37,7 +38,7 @@ class ApiClient {
   Future<dynamic> post(Uri uri, String body, {int expect = 201}) async {
     final h = await headers();
     final response = await _send(
-      () => _client.post(
+          () => _client.post(
         uri,
         headers: {...h, 'Content-Type': 'application/json'},
         body: body,
@@ -58,7 +59,7 @@ class ApiClient {
       if (kDebugMode) {
         log(
           '${response.request?.method} ${response.request?.url} '
-          '-> ${response.statusCode}',
+              '-> ${response.statusCode}',
           name: 'api',
         );
       }
